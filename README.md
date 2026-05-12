@@ -2,6 +2,10 @@
 
 运行在 macOS 上的本地服务管理桌面应用。用一块面板管理 **Nacos、Redis、MySQL、Nginx** 的启动、停止、重启，查看运行状态与日志，并在配置页里调整命令、端口、工作目录和日志路径。
 
+## 应用截图
+
+![Service Control Center 主界面（首页仪表盘）](src/assets/images/app.png)
+
 ---
 
 ## 功能概览
