@@ -1,83 +1,68 @@
 # Service Control Center
 
-本项目是一个运行在 macOS 上的本地服务管理工具，用于可视化管理 `Nacos`、`Redis`、`MySQL`、`Nginx` 的启动、停止、重启、状态查看、日志查看和基础配置。
+运行在 macOS 上的本地服务管理桌面应用。用一块面板管理 **Nacos、Redis、MySQL、Nginx** 的启动、停止、重启，查看运行状态与日志，并在配置页里调整命令、端口、工作目录和日志路径。
 
-## 第一版目标
+---
 
-- 提供清晰、轻量、启动快的 macOS 桌面工具
-- 支持管理 `Nacos`、`Redis`、`MySQL`、`Nginx`
-- 支持 `启动 / 停止 / 重启`
-- 支持查看服务运行状态
-- 支持查看服务日志
-- 支持配置服务命令、端口、工作目录、日志路径
+## 功能概览
 
-## 技术选型
+- **首页**：各服务卡片、状态、启动 / 停止 / 重启、状态刷新。
+- **日志**：按服务查看日志输出。
+- **配置**：编辑启动命令、停止命令、端口、进程关键字、工作目录、日志路径等；保存后写入本地配置。
 
-- 桌面框架：`Tauri 2`
-- 前端：`Vue 3 + TypeScript + Vite`
-- 本机能力层：`Rust + Tauri Commands`
-- 配置存储：本地 `JSON`
+---
 
-## 开发命令
+## 使用细则
 
-```sh
-npm install
-npm run dev
-npm run tauri dev
-```
+### 首次使用与配置文件
 
-## 本地打包
+- 内置一套默认服务定义（名称、端口、进程关键字、通用命令）。**首次启动**会在当前用户下生成本地配置文件 `services.json`，之后在配置页的修改都会写进该文件。
+- macOS 上路径一般为：
 
-生成 macOS `.app` 和 `.dmg`：
+  `~/Library/Application Support/com.servicecontrolcenter.desktop/services.json`
 
-```sh
-npm run tauri build
-```
+- 在终端用 `open` 打开时，**路径必须加引号**（目录名含空格 `Application Support`），例如：
 
-如果当前终端设置了自定义 `CARGO_TARGET_DIR`，并希望产物固定输出到项目目录，可使用：
+  ```sh
+  open "$HOME/Library/Application Support/com.servicecontrolcenter.desktop/services.json"
+  ```
 
-```sh
-CARGO_TARGET_DIR="$PWD/src-tauri/target" npm run tauri build
-```
+- 首页路径栏旁的 **「复制命令」** 会复制一整行带引号的 `open "…/services.json"`，在终端 **粘贴回车** 即可打开，无需手改引号。
 
-首版交付产物位置：
+### 按本机环境调整
 
-- `.app`：`src-tauri/target/release/bundle/macos/Service Control Center.app`
-- `.dmg`：`src-tauri/target/release/bundle/dmg/Service Control Center_0.1.0_aarch64.dmg`
+- 请在 **配置页** 按本机真实安装位置设置工作目录、`JAVA_HOME`（若需要）、启动 / 停止命令等；保存后回到首页刷新状态，再试启动 / 停止。
+- GUI 应用 **不会继承** 你在终端里 `export` 的环境变量。执行器已尽量补齐常见 PATH；**自定义二进制或脚本请优先写绝对路径**，避免找不到命令。
 
-## 本地测试说明
+### 分发与隐私
 
-应用内置一份基础配置，只包含通用的 `Nacos`、`Redis`、`MySQL`、`Nginx` 服务定义、默认端口、进程关键字和通用命令。首次启动应用时会在当前用户的应用数据目录生成自定义配置文件 `services.json`，后续在配置页修改的工作目录、启动命令、停止命令等都会写入这个文件。
+- 分发安装包时只发 **`.app` 或 `.dmg`**，**不要**把自己机器上的 `services.json` 一并给别人。他人首次运行会生成自己的配置，再各自改路径即可。
 
-macOS 下配置文件通常位于：
+---
 
-```sh
-~/Library/Application Support/com.servicecontrolcenter.desktop/services.json
-```
+## 安装与运行
 
-在终端用 `open` 打开时，**路径必须加引号**（中间含空格 `Application Support`），例如：
+- **使用者**：安装 `.dmg` 或将 `.app` 拷到「应用程序」后，从启动台或 Finder 打开即可。
+- **从源码开发 / 调试**（需已安装 Rust 与 Node）：
 
-```sh
-open "$HOME/Library/Application Support/com.servicecontrolcenter.desktop/services.json"
-```
+  ```sh
+  npm install
+  npm run tauri dev
+  ```
 
-首页路径栏右侧 **「复制命令」** 会将一整行 `open "/完整路径/services.json"` 写入剪贴板，在终端 **粘贴后回车** 即可打开（无需再手动加引号）。
+- **本地打包**（生成 `.app` / `.dmg`）：
 
-建议本地测试顺序：
+  ```sh
+  npm run tauri build
+  ```
 
-1. 打开 `.app` 或安装 `.dmg` 后启动应用。
-2. 确认首页可显示 `Nacos`、`Redis`、`MySQL`、`Nginx` 四个服务卡片和状态。
-3. 进入配置页，确认基础命令、端口、进程关键字已生成。
-4. 根据本机真实安装路径调整工作目录、`JAVA_HOME`、启动命令、停止命令等自定义项。
-5. 保存配置后返回首页，刷新服务状态。
-6. 分别验证启动、停止按钮和状态刷新。
+  若环境变量里设置了自定义 `CARGO_TARGET_DIR`，又希望产物落在项目内，可使用：
 
-分享给其他人使用时，只分发 `.app` 或 `.dmg`，不要把自己机器上的 `services.json` 一起分发。其他用户首次启动会生成自己的配置文件，再按他们的安装路径调整即可。
+  ```sh
+  CARGO_TARGET_DIR="$PWD/src-tauri/target" npm run tauri build
+  ```
 
-注意：GUI 应用不会自动继承终端的 shell profile。命令执行器已补齐常见 macOS PATH，但本机自定义命令仍建议使用绝对路径。
+  典型产物路径（版本号以实际为准）：
 
-## 文档
-
-- 开发计划：[docs/development-plan.md](docs/development-plan.md)
-- 开发 TODO：[docs/development-todolist.md](docs/development-todolist.md)
-- UI 参考：[docs/ui-reference/README.md](docs/ui-reference/README.md)
+  - `src-tauri/target/release/bundle/macos/Service Control Center.app`
+  - `src-tauri/target/release/bundle/dmg/Service Control Center_0.1.0_aarch64.dmg`
